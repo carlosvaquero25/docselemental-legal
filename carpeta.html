@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- El enlace lleva el token de la carpeta: que no salga hacia otras webs. -->
+<meta name="referrer" content="no-referrer">
+<title>Carpeta compartida · Docselemental</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+<style>
+  /* Mismos tokens que firmar.html (pantalla 23 del diseño). */
+  :root {
+    color-scheme: light;
+    --bg: #E9EDF5; --ink: #0D1324; --ink2: #3E485C; --ink3: #566076;
+    --card: rgba(255,255,255,.72); --stroke: rgba(255,255,255,.92); --hair: rgba(13,19,36,.12);
+    --accent: #3D5AFE; --accent-ink: #3D5AFE; --accent-soft: rgba(61,90,254,.12);
+    --danger: #C4262C; --sh: 0 12px 32px rgba(32,44,90,.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #090C14; --ink: #F2F4F9; --ink2: #C3CAD8; --ink3: #9CA5B8;
+      --card: rgba(28,34,52,.72); --stroke: rgba(255,255,255,.12); --hair: rgba(255,255,255,.14);
+      --accent-ink: #8FA2FF; --accent-soft: rgba(143,162,255,.16);
+      --danger: #FF8A8E; --sh: 0 12px 32px rgba(0,0,0,.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 24px 16px 40px; background: var(--bg); color: var(--ink);
+    font: 500 16px/1.45 Satoshi, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; }
+  .card { background: var(--card); border: 1px solid var(--stroke); border-radius: 30px; padding: 20px; box-shadow: var(--sh); }
+  h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  p { margin: 0; }
+  .meta { color: var(--ink3); font-size: 14px; overflow-wrap: anywhere; }
+  .meta b { color: var(--ink); font-weight: 700; }
+  button, .dl { font-family: inherit; font-weight: 700; cursor: pointer; }
+  .zip { width: 100%; min-height: 52px; margin-top: 16px; padding: 0 10px; border-radius: 26px; border: 0;
+    background: var(--accent); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .zip:disabled { opacity: .55; cursor: progress; }
+  button:focus-visible, .dl:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  ul { list-style: none; margin: 16px 0 0; padding: 0; }
+  .file { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }
+  li + li .file { border-top: 1px solid var(--hair); }
+  .badge { width: 36px; height: 44px; border-radius: 7px; flex: none; display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 6px; font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #fff; }
+  .info { flex: 1; min-width: 0; }
+  .name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { margin-top: 2px; font-size: 13px; color: var(--ink3); }
+  .dl { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: var(--accent-soft); color: var(--accent-ink);
+    font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
+  .dl:disabled { opacity: .55; cursor: progress; }
+  #msg { margin-top: 12px; color: var(--ink2); font-size: 14px; }
+  #msg:empty { display: none; }
+  #msg.err { color: var(--danger); font-weight: 700; }
+  .note { margin: 14px 8px 0; color: var(--ink3); font-size: 12.5px; line-height: 1.5; }
+  .err-icon { width: 52px; height: 52px; border-radius: 26px; background: var(--accent-soft); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  #state h1 { font-size: 26px; margin-bottom: 10px; }
+  #state p { color: var(--ink2); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand"><img src="/logo.png" alt="" width="36" height="36">Docselemental</p>
+
+  <div class="card" id="state" aria-live="polite">
+    <span class="err-icon" id="stateIcon" hidden></span>
+    <h1 id="stateTitle">Cargando…</h1>
+    <p id="stateText"></p>
+  </div>
+
+  <div id="folder" hidden>
+    <section class="card">
+      <p class="meta" id="ownerLine" hidden>Carpeta compartida por <b id="owner"></b></p>
+      <h1 id="folderName" style="margin-top: 6px"></h1>
+      <p class="meta" id="summary" style="margin-top: 6px"></p>
+      <button class="zip" id="zip" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 10.5l5 5 5-5"></path><path d="M5 20h14"></path></svg>
+        <span id="zipLabel">Descargar todo (ZIP)</span>
+      </button>
+      <p id="msg" role="status"></p>
+      <ul id="files" aria-label="Archivos de la carpeta"></ul>
+    </section>
+    <p class="note" id="note"></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var ENDPOINT = 'https://rxgfzgqhxlpiymoibyuj.supabase.co/functions/v1/folder_share';
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var url = ENDPOINT + '?t=' + encodeURIComponent(token);
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null;
+
+  var ICONS = {
+    expired: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9 2.5h6',
+    revoked: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM6 6l12 12',
+    not_found: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4'
+  };
+  var STATES = {
+    expired: ['Este enlace ha caducado', 'Pide a quien te lo envió un enlace nuevo.'],
+    revoked: ['Este enlace ya no está activo', 'Quien lo compartió lo ha anulado. Pídele uno nuevo si lo necesitas.'],
+    not_found: ['No encontramos esta carpeta', 'Revisa que el enlace esté completo. Si lo copiaste de un correo, cópialo entero.'],
+    network: ['No se ha podido abrir', 'Comprueba tu conexión y vuelve a cargar la página.']
+  };
+
+  function showState(code) {
+    var s = STATES[code] || STATES.not_found;
+    $('folder').hidden = true;
+    $('state').hidden = false;
+    var icon = ICONS[code] || ICONS.not_found;
+    $('stateIcon').innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icon + '"></path></svg>';
+    $('stateIcon').hidden = false;
+    $('stateTitle').textContent = s[0];
+    $('stateText').textContent = s[1];
+  }
+
+  function say(text, isError) {
+    $('msg').textContent = text;
+    $('msg').className = isError ? 'err' : '';
+  }
+
+  function size(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return Math.round(b / 1024) + ' KB';
+    return (b / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+  }
+  function day(iso) {
+    var d = new Date(iso);
+    var opts = { day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString('es-ES', opts).replace('.', '');
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  // Insignia de tipo con los colores de la app (PDF, Hojas, Documentos, Escaneos).
+  function badge(name, type) {
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === name.toLowerCase()) ext = (type || '').toLowerCase();
+    if (ext === 'pdf') return ['PDF', '#D93A40'];
+    if (ext === 'xlsx' || ext === 'csv' || ext === 'ods' || ext === 'tsv') return [ext.toUpperCase(), '#178A53'];
+    if (ext === 'docx' || ext === 'odt' || ext === 'txt') return [ext.toUpperCase(), '#3D5AFE'];
+    if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') return ['IMG', '#7A4CEB'];
+    return [(ext || 'DOC').slice(0, 4).toUpperCase(), '#566076'];
+  }
+
+  function post(body) {
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (j) { return { status: res.status, body: j }; });
+      });
+  }
+
+  function render(d) {
+    data = d;
+    $('state').hidden = true;
+    $('folder').hidden = false;
+    document.title = d.folder_name + ' · Docselemental';
+    $('folderName').textContent = d.folder_name;
+    if (d.owner_name) { $('owner').textContent = d.owner_name; $('ownerLine').hidden = false; }
+    var n = d.files.length;
+    $('summary').textContent = [plural(n, 'archivo', 'archivos'), size(d.total_bytes), 'disponible hasta el ' + day(d.expires_at)].join(' · ');
+    var who = d.owner_name || 'quien la compartió';
+    $('note').textContent = 'Solo puedes ver y descargar: los archivos siguen en el móvil de ' + who +
+      '. Si añade alguno a la carpeta, aparecerá aquí al volver a abrir el enlace.';
+    if (n === 0) {
+      $('zip').hidden = true;
+      say('Esta carpeta está vacía por ahora.', false);
+    } else if (d.total_bytes > d.zip_max_bytes) {
+      $('zip').hidden = true;
+      say('La carpeta es demasiado grande para un solo ZIP. Descarga los archivos uno a uno.', false);
+    }
+    var ul = $('files');
+    ul.textContent = '';
+    d.files.forEach(function (f) {
+      var b = badge(f.name, f.type);
+      var li = document.createElement('li');
+      li.innerHTML = '<div class="file"><span class="badge" aria-hidden="true"></span><div class="info"><p class="name"></p><p class="sub"></p></div>' +
+        '<button class="dl" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 10.5l5 5 5-5"></path><path d="M5 20h14"></path></svg>Descargar</button></div>';
+      var badgeEl = li.querySelector('.badge');
+      badgeEl.textContent = b[0];
+      badgeEl.style.background = b[1];
+      li.querySelector('.name').textContent = f.name;
+      li.querySelector('.name').title = f.name;
+      li.querySelector('.sub').textContent = size(f.size_bytes) + ' · ' + day(f.date);
+      var btn = li.querySelector('.dl');
+      btn.setAttribute('aria-label', 'Descargar ' + f.name);
+      btn.addEventListener('click', function () { downloadOne(f, btn); });
+      ul.appendChild(li);
+    });
+  }
+
+  function downloadOne(f, btn) {
+    btn.disabled = true;
+    say('', false);
+    post({ doc_id: f.id }).then(function (r) {
+      btn.disabled = false;
+      if (r.status === 410 || (r.status === 404 && r.body.error === 'not_found')) return showState(r.body.error);
+      if (r.status !== 200 || !r.body.url) return say('No se ha podido descargar «' + f.name + '». Vuelve a intentarlo.', true);
+      // El enlace ya pide descargar con su nombre y caduca a los 5 minutos.
+      window.location.href = r.body.url;
+    }).catch(function () {
+      btn.disabled = false;
+      say('No se ha podido descargar. Comprueba tu conexión.', true);
+    });
+  }
+
+  // ── ZIP sin comprimir, armado aquí (los PDF y las fotos ya van comprimidos) ──
+  var CRC = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function uniqueNames(list) {
+    var seen = {};
+    return list.map(function (name) {
+      var base = name, ext = '', dot = name.lastIndexOf('.');
+      if (dot > 0) { base = name.slice(0, dot); ext = name.slice(dot); }
+      var out = name, i = 2;
+      while (seen[out.toLowerCase()]) out = base + ' (' + (i++) + ')' + ext;
+      seen[out.toLowerCase()] = true;
+      return out;
+    });
+  }
+  function buildZip(entries) {
+    var enc = new TextEncoder();
+    var now = new Date();
+    var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    var parts = [], central = [], offset = 0;
+    entries.forEach(function (e) {
+      var name = enc.encode(e.name), crc = crc32(e.data), len = e.data.length;
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint16(8, 0, true); h.setUint16(10, dosTime, true); h.setUint16(12, dosDate, true);
+      h.setUint32(14, crc, true); h.setUint32(18, len, true); h.setUint32(22, len, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(h.buffer, name, e.data);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, dosTime, true); c.setUint16(14, dosDate, true);
+      c.setUint32(16, crc, true); c.setUint32(20, len, true); c.setUint32(24, len, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(c.buffer, name);
+      offset += 30 + name.length + len;
+    });
+    var centralSize = central.reduce(function (s, p) { return s + (p.byteLength || p.length); }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, centralSize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
+  }
+
+  function downloadAll() {
+    var btn = $('zip');
+    btn.disabled = true;
+    $('zipLabel').textContent = 'Preparando el ZIP…';
+    say('', false);
+    var done = function (msg, isError) {
+      btn.disabled = false;
+      $('zipLabel').textContent = 'Descargar todo (ZIP)';
+      if (msg) say(msg, isError);
+    };
+    post({ all: true }).then(function (r) {
+      if (r.status === 410 || (r.status === 404 && r.body.error === 'not_found')) return showState(r.body.error);
+      if (r.status === 413) {
+        btn.hidden = true;
+        return done('La carpeta es demasiado grande para un solo ZIP. Descarga los archivos uno a uno.', false);
+      }
+      if (r.status !== 200 || !r.body.files) return done('No se ha podido preparar el ZIP. Vuelve a intentarlo.', true);
+      var files = r.body.files, names = uniqueNames(files.map(function (f) { return f.name; }));
+      var got = 0;
+      return Promise.all(files.map(function (f, i) {
+        return fetch(f.url).then(function (res) {
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.arrayBuffer();
+        }).then(function (buf) {
+          got++;
+          $('zipLabel').textContent = 'Preparando el ZIP… ' + got + ' de ' + files.length;
+          return { name: names[i], data: new Uint8Array(buf) };
+        });
+      })).then(function (entries) {
+        var blob = buildZip(entries);
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (data.folder_name || 'Carpeta').replace(/[\\/:*?"<>|]+/g, '-') + '.zip';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+        done('', false);
+      });
+    }).catch(function () {
+      done('No se ha podido preparar el ZIP. Comprueba tu conexión y vuelve a intentarlo.', true);
+    });
+  }
+  $('zip').addEventListener('click', downloadAll);
+
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) { showState('not_found'); return; }
+  fetch(url).then(function (res) {
+    return res.json().catch(function () { return {}; }).then(function (j) {
+      if (res.status === 200 && j.files) return render(j);
+      showState(j.error || 'not_found');
+    });
+  }).catch(function () { showState('network'); });
+})();
+</script>
+</body>
+</html>
