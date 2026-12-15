@@ -1,0 +1,6 @@
+Letras de reserva de la app web (las pide el motor de Flutter con fontFallbackBaseUrl: 'fuentes/').
+Se sirven desde docselemental.com/app/fuentes/ para no pedirlas a fonts.gstatic.com.
+Misma ruta y mismos archivos que en Google Fonts (descargados el 15-12-2026):
+- notosanssymbols2/v24/...woff2: Noto Sans Symbols 2 (SIL Open Font License 1.1, ver notosanssymbols2/OFL.txt)
+- notosanssc/v37/....90.woff2: un trozo de Noto Sans SC (SIL Open Font License 1.1, ver notosanssc/LICENSE.txt)
+Si una version nueva de Flutter pide otra ruta (otra version vNN), la app mostraria cuadritos: hay que volver a mirar que pide.
